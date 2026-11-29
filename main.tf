@@ -1,5 +1,5 @@
 locals {
-  nombre = "oci-a1-retry"
+  nombre = terraform.workspace == "default" ? "oci-a1-retry" : "oci-a1-retry-${terraform.workspace}"
 }
 
 data "archive_file" "lambda" {
@@ -82,7 +82,7 @@ resource "aws_lambda_function" "reintento" {
   handler          = "index.handler"
   filename         = data.archive_file.lambda.output_path
   source_code_hash = data.archive_file.lambda.output_base64sha256
-  timeout          = 30
+  timeout          = 60
   memory_size      = 256
 
   environment {
@@ -97,12 +97,15 @@ resource "aws_lambda_function" "reintento" {
       OCI_IMAGE       = var.oci_image_ocid
       SSH_PUBLIC_KEY  = trimspace(file(var.ssh_public_key_path))
       DISPLAY_NAME    = var.display_name
-      OCPUS           = tostring(var.ocpus)
-      MEMORY_GB       = tostring(var.memory_gb)
-      SSM_LLAVE       = aws_ssm_parameter.llave.name
-      SSM_USER_DATA   = aws_ssm_parameter.user_data.name
-      TOPIC_ARN       = aws_sns_topic.avisos.arn
-      RULE_NAME       = aws_cloudwatch_event_rule.reintento.name
+      TAMANOS         = join(",", var.tamanos)
+      DISK_GB         = tostring(var.disk_gb)
+      OCI_PUBLIC_IP   = var.oci_public_ip_ocid
+
+      INTERVALO_MINUTOS = tostring(var.intervalo_minutos)
+      SSM_LLAVE         = aws_ssm_parameter.llave.name
+      SSM_USER_DATA     = aws_ssm_parameter.user_data.name
+      TOPIC_ARN         = aws_sns_topic.avisos.arn
+      RULE_NAME         = aws_cloudwatch_event_rule.reintento.name
     }
   }
 }

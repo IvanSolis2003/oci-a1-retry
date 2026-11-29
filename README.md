@@ -1,10 +1,12 @@
 # oci-a1-retry
 
-Lambda en AWS que reintenta cada 5 minutos crear una instancia `VM.Standard.A1.Flex` en Oracle Cloud (Always Free) cuando la región responde `Out of host capacity`.
+Lambda en AWS que reintenta cada 15 minutos crear una instancia `VM.Standard.A1.Flex` en Oracle Cloud (Always Free) cuando la región responde `Out of host capacity`.
 
 ## Cómo funciona
 
-- EventBridge dispara la Lambda cada 5 minutos.
+- EventBridge dispara la Lambda cada `intervalo_minutos` (15 por defecto).
+- En cada ejecución toma un tamaño de `tamanos` (formato `OCPU/GB`) y lo prueba en todas las zonas de `oci_availability_domain`, separadas por coma. La siguiente ejecución usa el tamaño siguiente.
+- Con `oci_public_ip_ocid`, asigna esa IP reservada a la instancia antes de detener los reintentos.
 - La Lambda (Node.js, sin dependencias) firma las llamadas a la API de Oracle con la llave privada guardada en SSM Parameter Store.
 - Si ya existe una instancia con el nombre configurado, o si logra crearla, desactiva su propia regla de EventBridge y avisa por correo con SNS.
 - Si Oracle responde sin capacidad, no hace nada y vuelve a intentar en el próximo ciclo.
@@ -31,6 +33,19 @@ Importar la instancia en el proyecto de Terraform principal y agregar la IP púb
 terraform import oci_core_instance.n8n <OCID de la instancia>
 terraform plan
 ```
+
+## Varios despliegues
+
+Cada workspace de Terraform crea sus propios recursos en AWS, con el nombre del workspace como sufijo.
+
+```powershell
+terraform workspace new <nombre>
+terraform plan -var-file="<ruta>/reintento.tfvars" -out=tfplan-<nombre>
+terraform apply tfplan-<nombre>
+terraform workspace select default
+```
+
+Usar siempre `-var-file` fuera del workspace `default`, o se tomarán los datos de `terraform.tfvars`.
 
 ## Seguridad
 

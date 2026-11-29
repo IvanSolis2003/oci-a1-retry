@@ -9,7 +9,7 @@ variable "email_alertas" {
 
 variable "intervalo_minutos" {
   type    = number
-  default = 5
+  default = 15
 }
 
 variable "oci_region" {
@@ -61,12 +61,17 @@ variable "display_name" {
   default = "n8n"
 }
 
-variable "ocpus" {
-  type    = number
-  default = 1
+variable "tamanos" {
+  type    = list(string)
+  default = ["1/6"]
 }
 
-variable "memory_gb" {
+variable "disk_gb" {
   type    = number
-  default = 6
+  default = 100
+}
+
+variable "oci_public_ip_ocid" {
+  type    = string
+  default = ""
 }
