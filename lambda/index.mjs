@@ -116,7 +116,7 @@ export const handler = async () => {
       shape: "VM.Standard.A1.Flex",
       shapeConfig: { ocpus, memoryInGBs },
       sourceDetails: { sourceType: "image", imageId: env.OCI_IMAGE, bootVolumeSizeInGBs: Number(env.DISK_GB) },
-      createVnicDetails: { subnetId: env.OCI_SUBNET, assignPublicIp: false },
+      createVnicDetails: { subnetId: env.OCI_SUBNET, assignPublicIp: !env.OCI_PUBLIC_IP },
       metadata: {
         ssh_authorized_keys: env.SSH_PUBLIC_KEY,
         user_data: Buffer.from(userData, "utf8").toString("base64"),
