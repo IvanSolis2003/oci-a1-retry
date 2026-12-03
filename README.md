@@ -6,7 +6,7 @@ Lambda en AWS que reintenta cada 15 minutos crear una instancia `VM.Standard.A1.
 
 - EventBridge dispara la Lambda cada `intervalo_minutos` (15 por defecto).
 - En cada ejecución toma un tamaño de `tamanos` (formato `OCPU/GB`) y lo prueba en todas las zonas de `oci_availability_domain`, separadas por coma. La siguiente ejecución usa el tamaño siguiente.
-- Con `oci_public_ip_ocid`, asigna esa IP reservada a la instancia antes de detener los reintentos.
+- Con `oci_public_ip_ocid`, asigna esa IP reservada a la instancia antes de detener los reintentos. Sin ella, la instancia se crea con una IP pública efímera.
 - La Lambda (Node.js, sin dependencias) firma las llamadas a la API de Oracle con la llave privada guardada en SSM Parameter Store.
 - Si ya existe una instancia con el nombre configurado, o si logra crearla, desactiva su propia regla de EventBridge y avisa por correo con SNS.
 - Si Oracle responde sin capacidad, no hace nada y vuelve a intentar en el próximo ciclo.
