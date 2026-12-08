@@ -2,6 +2,25 @@
 
 Lambda en AWS que reintenta cada 15 minutos crear una instancia `VM.Standard.A1.Flex` en Oracle Cloud (Always Free) cuando la región responde `Out of host capacity`.
 
+Oracle ofrece un servidor ARM gratuito que muchas veces no tiene cupo. En vez de insistir a mano, esta función lo intenta sola y avisa por correo cuando lo consigue.
+
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| Función | Node.js, sin dependencias |
+| AWS | Lambda, EventBridge, SNS, SSM Parameter Store |
+| Infraestructura | Terraform |
+| Destino | API de Oracle Cloud, con firma de peticiones |
+
+```mermaid
+flowchart LR
+    E[EventBridge cada 15 min] --> L[Lambda]
+    P[(SSM: llave y cloud-init)] --> L
+    L -->|crear instancia| O[Oracle Cloud]
+    L -->|si lo consigue| S[Correo por SNS]
+```
+
 ## Cómo funciona
 
 - EventBridge dispara la Lambda cada `intervalo_minutos` (15 por defecto).
